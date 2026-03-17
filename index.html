@@ -1,0 +1,2136 @@
+<!doctype html>
+<html lang="mn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Queen Seth - Бүх AI. Нэг Газар.</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              bg: "#050508",
+              surface: "#0c0c12",
+              card: "#101018",
+              border: "#1e1e2a",
+              muted: "#5a5a70",
+              accent: "#c9a227",
+              accentAlt: "#8b5cf6",
+              highlight: "#e8e8f0",
+              queen: "#c9a227",
+            },
+            fontFamily: {
+              display: ["Cinzel", "serif"],
+              body: ["Inter", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      :root {
+        --bg: #050508;
+        --surface: #0c0c12;
+        --card: #101018;
+        --border: #1e1e2a;
+        --muted: #5a5a70;
+        --accent: #c9a227;
+        --accent-alt: #8b5cf6;
+        --highlight: #e8e8f0;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background: var(--bg);
+        color: var(--highlight);
+        overflow-x: hidden;
+      }
+
+      .font-display {
+        font-family: "Cinzel", serif;
+      }
+
+      /* Glassmorphism */
+      .glass {
+        background: rgba(20, 20, 28, 0.7);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(201, 162, 39, 0.1);
+      }
+
+      .glass-card {
+        background: rgba(20, 20, 28, 0.85);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      /* Gradient text */
+      .gradient-text {
+        background: linear-gradient(
+          135deg,
+          #c9a227 0%,
+          #f4d03f 40%,
+          #8b5cf6 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      /* Button styles */
+      .btn-primary {
+        background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 40px rgba(201, 162, 39, 0.4);
+      }
+      .btn-secondary {
+        background: transparent;
+        border: 1px solid rgba(201, 162, 39, 0.3);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .btn-secondary:hover {
+        border-color: var(--accent);
+        background: rgba(201, 162, 39, 0.1);
+      }
+
+      /* Particle canvas */
+      #particles {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      /* Hero gradient orbs */
+      .orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(100px);
+        opacity: 0.3;
+        animation: float 25s ease-in-out infinite;
+      }
+      .orb-1 {
+        width: 700px;
+        height: 700px;
+        background: radial-gradient(circle, #c9a227 0%, transparent 70%);
+        top: -300px;
+        right: -200px;
+      }
+      .orb-2 {
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(circle, #8b5cf6 0%, transparent 70%);
+        bottom: -200px;
+        left: -150px;
+        animation-delay: -8s;
+      }
+      .orb-3 {
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, #c9a227 0%, transparent 70%);
+        top: 40%;
+        left: 30%;
+        animation-delay: -16s;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translate(0, 0) scale(1);
+        }
+        25% {
+          transform: translate(40px, -40px) scale(1.05);
+        }
+        50% {
+          transform: translate(-30px, 30px) scale(0.95);
+        }
+        75% {
+          transform: translate(30px, 40px) scale(1.02);
+        }
+      }
+
+      /* Card hover effects */
+      .card-hover {
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .card-hover:hover {
+        transform: translateY(-8px);
+        border-color: rgba(201, 162, 39, 0.4);
+        box-shadow:
+          0 20px 60px rgba(0, 0, 0, 0.5),
+          0 0 50px rgba(201, 162, 39, 0.15);
+      }
+
+      /* Scroll reveal */
+      .reveal {
+        opacity: 0;
+        transform: translateY(40px);
+        transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .reveal.active {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Modal styles */
+      .modal-overlay {
+        background: rgba(0, 0, 0, 0.85);
+        backdrop-filter: blur(10px);
+      }
+
+      /* Custom scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--muted);
+      }
+
+      /* Category icon animation */
+      .category-icon {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .category-card:hover .category-icon {
+        transform: scale(1.1) rotate(5deg);
+      }
+
+      /* Search results */
+      .search-results {
+        max-height: 400px;
+        overflow-y: auto;
+      }
+
+      /* Compare table */
+      .compare-table td,
+      .compare-table th {
+        padding: 1rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      /* Favorite heart animation */
+      .heart-btn {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .heart-btn.active svg {
+        fill: #c9a227;
+        stroke: #c9a227;
+      }
+      .heart-btn:hover {
+        transform: scale(1.2);
+      }
+
+      /* Navigation scroll effect */
+      .nav-scrolled {
+        background: rgba(8, 8, 12, 0.95);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(201, 162, 39, 0.1);
+      }
+
+      /* Logo animation */
+      @keyframes crownPulse {
+        0%,
+        100% {
+          filter: drop-shadow(0 0 8px rgba(201, 162, 39, 0.5));
+        }
+        50% {
+          filter: drop-shadow(0 0 16px rgba(201, 162, 39, 0.8));
+        }
+      }
+      .crown-animate {
+        animation: crownPulse 3s ease-in-out infinite;
+      }
+
+      /* Queen card special */
+      .queen-card {
+        position: relative;
+        overflow: hidden;
+      }
+      .queen-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #c9a227, transparent);
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+      .queen-card:hover::before {
+        opacity: 1;
+      }
+
+      /* Input focus */
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.1);
+      }
+
+      /* AI Network Graphic Animation */
+      @keyframes dash {
+        to {
+          stroke-dashoffset: -1000;
+        }
+      }
+      .network-path {
+        stroke-dasharray: 5 5;
+        animation: dash 30s linear infinite;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav
+      id="navbar"
+      class="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-20">
+          <!-- Logo -->
+          <a href="#" class="flex items-center gap-3">
+            <div class="relative">
+              <!-- Crown Logo SVG -->
+              <svg
+                class="w-12 h-12 crown-animate"
+                viewBox="0 0 60 60"
+                fill="none"
+              >
+                <path
+                  d="M10 40 L15 22 L25 30 L30 18 L35 30 L45 22 L50 40 Z"
+                  fill="url(#crownGradient)"
+                  stroke="#c9a227"
+                  stroke-width="1.5"
+                />
+                <circle cx="30" cy="24" r="3" fill="#8b5cf6" />
+                <circle cx="18" cy="28" r="2" fill="#c9a227" />
+                <circle cx="42" cy="28" r="2" fill="#c9a227" />
+                <rect
+                  x="10"
+                  y="40"
+                  width="40"
+                  height="6"
+                  rx="2"
+                  fill="#c9a227"
+                />
+                <defs>
+                  <linearGradient
+                    id="crownGradient"
+                    x1="10"
+                    y1="18"
+                    x2="50"
+                    y2="46"
+                    gradientUnits="userSpaceOnUse"
+                  >
+                    <stop offset="0%" stop-color="#f4d03f" />
+                    <stop offset="100%" stop-color="#c9a227" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="flex flex-col">
+              <span
+                class="font-display font-bold text-xl text-highlight tracking-wide"
+                >QUEEN SETH</span
+              >
+              <span class="text-xs text-muted tracking-widest">AI HUB</span>
+            </div>
+          </a>
+
+          <!-- Desktop Nav -->
+          <div class="hidden md:flex items-center gap-8">
+            <a
+              href="#categories"
+              class="text-muted hover:text-highlight transition-colors text-sm tracking-wide"
+              >АНГИЛАЛ</a
+            >
+            <a
+              href="#tools"
+              class="text-muted hover:text-highlight transition-colors text-sm tracking-wide"
+              >ХЭРЭГСЛҮҮД</a
+            >
+            <a
+              href="#compare"
+              class="text-muted hover:text-highlight transition-colors text-sm tracking-wide"
+              >ХАРЬЦУУЛАХ</a
+            >
+          </div>
+
+          <!-- Search & Auth -->
+          <div class="hidden md:flex items-center gap-4">
+            <button
+              onclick="openSearch()"
+              class="p-2 text-muted hover:text-queen transition-colors"
+              aria-label="Хайх"
+            >
+              <svg
+                class="w-5 h-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" />
+              </svg>
+            </button>
+            <button
+              onclick="openFavorites()"
+              class="p-2 text-muted hover:text-queen transition-colors relative"
+              aria-label="Дуртай"
+            >
+              <svg
+                class="w-5 h-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+                />
+              </svg>
+              <span
+                id="favCount"
+                class="absolute -top-1 -right-1 w-4 h-4 bg-queen text-bg text-xs rounded-full flex items-center justify-center hidden"
+                >0</span
+              >
+            </button>
+            <button
+              onclick="openLogin()"
+              class="btn-secondary px-5 py-2.5 rounded-xl font-medium text-highlight text-sm"
+            >
+              НЭВТРЭХ
+            </button>
+            <button
+              onclick="openLogin()"
+              class="btn-primary px-5 py-2.5 rounded-xl font-medium text-bg text-sm"
+            >
+              ЭХЛЭХ
+            </button>
+          </div>
+
+          <!-- Mobile menu button -->
+          <button
+            onclick="toggleMobileMenu()"
+            class="md:hidden p-2 text-muted"
+            aria-label="Цэс"
+          >
+            <svg
+              class="w-6 h-6"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M3 12h18M3 6h18M3 18h18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div
+      id="mobileMenu"
+      class="fixed inset-y-0 right-0 w-80 bg-surface z-50 p-6 md:hidden border-l border-border transform translate-x-full transition-transform duration-300"
+    >
+      <div class="flex justify-between items-center mb-8">
+        <span class="font-display font-bold text-xl text-queen">ЦЭС</span>
+        <button
+          onclick="toggleMobileMenu()"
+          class="p-2 text-muted"
+          aria-label="Хаах"
+        >
+          <svg
+            class="w-6 h-6"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="flex flex-col gap-4">
+        <a
+          href="#categories"
+          onclick="toggleMobileMenu()"
+          class="py-3 text-highlight border-b border-border text-sm tracking-wide"
+          >АНГИЛАЛ</a
+        >
+        <a
+          href="#tools"
+          onclick="toggleMobileMenu()"
+          class="py-3 text-highlight border-b border-border text-sm tracking-wide"
+          >ХЭРЭГСЛҮҮД</a
+        >
+        <a
+          href="#compare"
+          onclick="toggleMobileMenu()"
+          class="py-3 text-highlight border-b border-border text-sm tracking-wide"
+          >ХАРЬЦУУЛАХ</a
+        >
+        <div class="flex gap-3 mt-4">
+          <button
+            onclick="
+              openLogin();
+              toggleMobileMenu();
+            "
+            class="flex-1 btn-secondary px-5 py-3 rounded-xl font-medium text-highlight text-sm"
+          >
+            НЭВТРЭХ
+          </button>
+          <button
+            onclick="
+              openLogin();
+              toggleMobileMenu();
+            "
+            class="flex-1 btn-primary px-5 py-3 rounded-xl font-medium text-bg text-sm"
+          >
+            ЭХЛЭХ
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section
+      class="relative min-h-screen flex items-center justify-center overflow-hidden"
+    >
+      <!-- Background orbs -->
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+      <canvas id="particles"></canvas>
+
+      <!-- Grid pattern -->
+      <div
+        class="absolute inset-0 opacity-[0.03]"
+        style="
+          background-image:
+            linear-gradient(rgba(201, 162, 39, 0.3) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(201, 162, 39, 0.3) 1px, transparent 1px);
+          background-size: 60px 60px;
+        "
+      ></div>
+
+      <div
+        class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-12 items-center pt-24"
+      >
+        <!-- Left Content -->
+        <div class="text-center lg:text-left">
+          <div class="reveal">
+            <span
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-queen text-sm font-medium mb-6"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M12 2L9 9H2l6 4.5L5.5 22 12 17l6.5 5L16 13.5 22 9h-7z"
+                />
+              </svg>
+              100+ AI Хэрэгсэл Цуглуулсан
+            </span>
+          </div>
+
+          <h1
+            class="reveal font-display font-bold text-5xl sm:text-6xl lg:text-7xl leading-tight mb-6"
+            style="transition-delay: 0.1s"
+          >
+            Бүх AI.<br /><span class="gradient-text">Нэг Газар.</span>
+          </h1>
+
+          <p
+            class="reveal text-xl sm:text-2xl text-muted max-w-xl mx-auto lg:mx-0 mb-10"
+            style="transition-delay: 0.2s"
+          >
+            Дэлхийн хамгийн хүчирхэг AI хэрэгслүүдийг нэг дороос илрүүл,
+            харьцуул, ашигла.
+          </p>
+
+          <div
+            class="reveal flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4"
+            style="transition-delay: 0.3s"
+          >
+            <button
+              onclick="
+                document
+                  .getElementById('tools')
+                  .scrollIntoView({ behavior: 'smooth' })
+              "
+              class="btn-primary px-8 py-4 rounded-2xl font-display font-semibold text-bg text-lg tracking-wide"
+            >
+              AI Хэрэгслүүд Үзэх
+            </button>
+            <button
+              onclick="openLogin()"
+              class="btn-secondary px-8 py-4 rounded-2xl font-display font-semibold text-highlight text-lg tracking-wide"
+            >
+              Үнэгүй Эхлэх
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Visual (AI Illustration) -->
+        <div
+          class="reveal hidden lg:block relative"
+          style="transition-delay: 0.4s"
+        >
+          <!-- Abstract AI Brain/Network Illustration SVG -->
+          <svg
+            class="w-full h-auto max-w-lg mx-auto"
+            viewBox="0 0 500 500"
+            fill="none"
+          >
+            <defs>
+              <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop
+                  offset="0%"
+                  style="stop-color: #c9a227; stop-opacity: 1"
+                />
+                <stop
+                  offset="100%"
+                  style="stop-color: #8b5cf6; stop-opacity: 1"
+                />
+              </linearGradient>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="2.5" result="coloredBlur" />
+                <feMerge>
+                  <feMergeNode in="coloredBlur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Central Core -->
+            <circle
+              cx="250"
+              cy="250"
+              r="40"
+              fill="url(#grad1)"
+              filter="url(#glow)"
+              opacity="0.8"
+            />
+            <circle
+              cx="250"
+              cy="250"
+              r="60"
+              stroke="url(#grad1)"
+              stroke-width="2"
+              fill="none"
+              opacity="0.4"
+              class="network-path"
+            />
+            <circle
+              cx="250"
+              cy="250"
+              r="90"
+              stroke="url(#grad1)"
+              stroke-width="1"
+              fill="none"
+              opacity="0.2"
+              class="network-path"
+              style="animation-delay: -5s"
+            />
+
+            <!-- Nodes -->
+            <g filter="url(#glow)">
+              <circle cx="150" cy="150" r="8" fill="#c9a227" />
+              <circle cx="350" cy="150" r="8" fill="#8b5cf6" />
+              <circle cx="150" cy="350" r="8" fill="#8b5cf6" />
+              <circle cx="350" cy="350" r="8" fill="#c9a227" />
+              <circle cx="250" cy="100" r="6" fill="#c9a227" opacity="0.6" />
+              <circle cx="400" cy="250" r="6" fill="#8b5cf6" opacity="0.6" />
+              <circle cx="250" cy="400" r="6" fill="#c9a227" opacity="0.6" />
+              <circle cx="100" cy="250" r="6" fill="#8b5cf6" opacity="0.6" />
+            </g>
+
+            <!-- Connections -->
+            <g
+              stroke="url(#grad1)"
+              stroke-width="1"
+              opacity="0.3"
+              class="network-path"
+            >
+              <path
+                d="M150,150 L250,250 L350,150 M150,350 L250,250 L350,350 M250,100 L250,250 L400,250 M250,400 L250,250 L100,250"
+              />
+              <path
+                d="M150,150 L100,250 M350,150 L400,250 M150,350 L100,250 M350,350 L400,250"
+                stroke-dasharray="4 4"
+              />
+              <path
+                d="M150,150 L350,150 M150,350 L350,350 M100,250 L400,250 M250,100 L250,400"
+                stroke-width="0.5"
+              />
+            </g>
+
+            <!-- Floating Particles -->
+            <circle cx="100" cy="100" r="2" fill="#fff" opacity="0.5">
+              <animate
+                attributeName="cy"
+                from="100"
+                to="105"
+                dur="3s"
+                repeatCount="indefinite"
+              />
+            </circle>
+            <circle cx="400" cy="400" r="2" fill="#fff" opacity="0.5">
+              <animate
+                attributeName="cy"
+                from="400"
+                to="395"
+                dur="4s"
+                repeatCount="indefinite"
+              />
+            </circle>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Scroll indicator -->
+      <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+        <svg
+          class="w-6 h-6 text-queen"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M12 5v14M19 12l-7 7-7-7" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section id="categories" class="py-24 relative">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16">
+          <h2
+            class="reveal font-display font-bold text-4xl sm:text-5xl text-highlight mb-4"
+          >
+            Ангиллаар Үзэх
+          </h2>
+          <p class="reveal text-muted text-lg max-w-2xl mx-auto">
+            Өөрийн хэрэгцээнд нийцсэн AI хэрэгслийг олоорой
+          </p>
+        </div>
+
+        <div
+          class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-6"
+        >
+          <!-- Text AI -->
+          <div
+            class="reveal category-card glass-card rounded-2xl p-6 cursor-pointer card-hover queen-card"
+            onclick="filterByCategory('chat')"
+          >
+            <div
+              class="category-icon w-14 h-14 rounded-xl bg-gradient-to-br from-queen/20 to-queen/5 flex items-center justify-center mb-4"
+            >
+              <svg
+                class="w-7 h-7 text-queen"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                />
+                <path d="M14 2v6h6" />
+                <path d="M16 13H8M16 17H8M10 9H8" />
+              </svg>
+            </div>
+            <h3 class="font-display font-semibold text-highlight mb-1">
+              Текст AI
+            </h3>
+            <p class="text-muted text-sm">ChatGPT, Claude</p>
+          </div>
+
+          <!-- Image AI -->
+          <div
+            class="reveal category-card glass-card rounded-2xl p-6 cursor-pointer card-hover queen-card"
+            onclick="filterByCategory('image')"
+          >
+            <div
+              class="category-icon w-14 h-14 rounded-xl bg-gradient-to-br from-purple-500/20 to-purple-500/5 flex items-center justify-center mb-4"
+            >
+              <svg
+                class="w-7 h-7 text-purple-400"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <path d="M21 15l-5-5L5 21" />
+              </svg>
+            </div>
+            <h3 class="font-display font-semibold text-highlight mb-1">
+              Зураг AI
+            </h3>
+            <p class="text-muted text-sm">Midjourney, DALL-E</p>
+          </div>
+
+          <!-- Video AI -->
+          <div
+            class="reveal category-card glass-card rounded-2xl p-6 cursor-pointer card-hover queen-card"
+            onclick="filterByCategory('video')"
+          >
+            <div
+              class="category-icon w-14 h-14 rounded-xl bg-gradient-to-br from-rose-500/20 to-rose-500/5 flex items-center justify-center mb-4"
+            >
+              <svg
+                class="w-7 h-7 text-rose-400"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <polygon points="23 7 16 12 23 17 23 7" />
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+              </svg>
+            </div>
+            <h3 class="font-display font-semibold text-highlight mb-1">
+              Видео AI
+            </h3>
+            <p class="text-muted text-sm">Runway, Sora</p>
+          </div>
+
+          <!-- Coding AI -->
+          <div
+            class="reveal category-card glass-card rounded-2xl p-6 cursor-pointer card-hover queen-card"
+            onclick="filterByCategory('code')"
+          >
+            <div
+              class="category-icon w-14 h-14 rounded-xl bg-gradient-to-br from-blue-500/20 to-blue-500/5 flex items-center justify-center mb-4"
+            >
+              <svg
+                class="w-7 h-7 text-blue-400"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <polyline points="16 18 22 12 16 6" />
+                <polyline points="8 6 2 12 8 18" />
+              </svg>
+            </div>
+            <h3 class="font-display font-semibold text-highlight mb-1">
+              Код AI
+            </h3>
+            <p class="text-muted text-sm">Copilot, Cursor</p>
+          </div>
+
+          <!-- Voice AI -->
+          <div
+            class="reveal category-card glass-card rounded-2xl p-6 cursor-pointer card-hover queen-card"
+            onclick="filterByCategory('audio')"
+          >
+            <div
+              class="category-icon w-14 h-14 rounded-xl bg-gradient-to-br from-emerald-500/20 to-emerald-500/5 flex items-center justify-center mb-4"
+            >
+              <svg
+                class="w-7 h-7 text-emerald-400"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"
+                />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" y1="19" x2="12" y2="23" />
+                <line x1="8" y1="23" x2="16" y2="23" />
+              </svg>
+            </div>
+            <h3 class="font-display font-semibold text-highlight mb-1">
+              Дуу AI
+            </h3>
+            <p class="text-muted text-sm">ElevenLabs</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured AI Tools -->
+    <section id="tools" class="py-24 relative">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div
+          class="flex flex-col md:flex-row md:items-end justify-between mb-12"
+        >
+          <div>
+            <h2
+              class="reveal font-display font-bold text-4xl sm:text-5xl text-highlight mb-4"
+            >
+              Онцлой AI Хэрэгслүүд
+            </h2>
+            <p class="reveal text-muted text-lg">
+              Сая сая хэрэглэгчдийн итгэлийг олсон шилдэг хэрэгслүүд
+            </p>
+          </div>
+          <div class="reveal flex gap-2 mt-6 md:mt-0 flex-wrap" id="filterTabs">
+            <button
+              class="filter-tab active px-4 py-2 rounded-xl text-sm font-medium bg-queen/10 text-queen border border-queen/30"
+              data-filter="all"
+            >
+              Бүгд
+            </button>
+            <button
+              class="filter-tab px-4 py-2 rounded-xl text-sm font-medium text-muted hover:text-highlight transition-colors border border-transparent"
+              data-filter="chat"
+            >
+              Текст
+            </button>
+            <button
+              class="filter-tab px-4 py-2 rounded-xl text-sm font-medium text-muted hover:text-highlight transition-colors border border-transparent"
+              data-filter="image"
+            >
+              Зураг
+            </button>
+            <button
+              class="filter-tab px-4 py-2 rounded-xl text-sm font-medium text-muted hover:text-highlight transition-colors border border-transparent"
+              data-filter="video"
+            >
+              Видео
+            </button>
+            <button
+              class="filter-tab px-4 py-2 rounded-xl text-sm font-medium text-muted hover:text-highlight transition-colors border border-transparent"
+              data-filter="code"
+            >
+              Код
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="toolsGrid"
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+        >
+          <!-- Tools inserted by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Compare Section -->
+    <section id="compare" class="py-24 relative">
+      <div
+        class="absolute inset-0 bg-gradient-to-b from-transparent via-accentAlt/5 to-transparent"
+      ></div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+        <div class="text-center mb-16">
+          <h2
+            class="reveal font-display font-bold text-4xl sm:text-5xl text-highlight mb-4"
+          >
+            AI Хэрэгслүүд Харьцуулах
+          </h2>
+          <p class="reveal text-muted text-lg max-w-2xl mx-auto">
+            Хоёр хэрэгслийн боломжуудыг зэрэгцүүлж харьцуул
+          </p>
+        </div>
+
+        <div
+          class="reveal glass-card rounded-2xl p-6 lg:p-8 border border-queen/10"
+        >
+          <div class="flex flex-col lg:flex-row gap-6 mb-8">
+            <div class="flex-1">
+              <label class="text-sm text-muted mb-2 block"
+                >Эхний хэрэгсэл сонгох</label
+              >
+              <select
+                id="compareTool1"
+                class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-highlight focus:outline-none focus:border-queen transition-colors"
+                onchange="updateComparison()"
+              >
+                <option value="">Хэрэгсэл сонгоох...</option>
+              </select>
+            </div>
+            <div class="flex items-end justify-center">
+              <span class="text-queen text-2xl font-display font-bold">VS</span>
+            </div>
+            <div class="flex-1">
+              <label class="text-sm text-muted mb-2 block"
+                >Хоёр дахь хэрэгсэл сонгох</label
+              >
+              <select
+                id="compareTool2"
+                class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-highlight focus:outline-none focus:border-queen transition-colors"
+                onchange="updateComparison()"
+              >
+                <option value="">Хэрэгсэл сонгоох...</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="comparisonTable" class="hidden overflow-x-auto">
+            <table class="compare-table w-full">
+              <thead>
+                <tr class="text-left">
+                  <th class="text-muted font-medium">Боломж</th>
+                  <th
+                    id="compareName1"
+                    class="text-highlight font-semibold"
+                  ></th>
+                  <th
+                    id="compareName2"
+                    class="text-highlight font-semibold"
+                  ></th>
+                </tr>
+              </thead>
+              <tbody id="comparisonBody">
+                <!-- Comparison rows inserted by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <div id="comparisonEmpty" class="text-center py-12 text-muted">
+            <svg
+              class="w-16 h-16 mx-auto mb-4 opacity-30"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1"
+            >
+              <path
+                d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0-6v6"
+              />
+            </svg>
+            <p>Харьцуулахын тулд дээрээс хоёр хэрэгсэл сонгоно уу</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-16 border-t border-border">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div
+          class="flex flex-col md:flex-row items-center justify-between pt-8 border-t border-border"
+        >
+          <p class="text-muted text-sm mb-4 md:mb-0">
+            2025 Queen Seth. Бүх эрх хуулиар хамгаалагдсан.
+          </p>
+          <div class="flex items-center gap-4">
+            <a
+              href="#"
+              class="w-10 h-10 rounded-xl bg-surface border border-border flex items-center justify-center text-muted hover:text-queen hover:border-queen/30 transition-all"
+              aria-label="Twitter"
+            >
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
+                />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Search Modal -->
+    <div id="searchModal" class="fixed inset-0 z-50 hidden">
+      <div class="modal-overlay absolute inset-0" onclick="closeSearch()"></div>
+      <div class="relative z-10 max-w-2xl mx-auto mt-24 px-4">
+        <div class="glass-card rounded-2xl p-6 border border-queen/20">
+          <div class="flex items-center gap-4 mb-4">
+            <svg
+              class="w-5 h-5 text-muted"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <path d="M21 21l-4.35-4.35" />
+            </svg>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="AI хэрэгсэл хайх..."
+              class="flex-1 bg-transparent text-highlight text-lg focus:outline-none"
+              oninput="handleSearch(this.value)"
+            />
+            <button
+              onclick="closeSearch()"
+              class="p-2 text-muted hover:text-highlight"
+            >
+              <svg
+                class="w-5 h-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <div id="searchResults" class="search-results"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 z-50 hidden">
+      <div class="modal-overlay absolute inset-0" onclick="closeLogin()"></div>
+      <div class="relative z-10 max-w-md mx-auto mt-24 px-4">
+        <div class="glass-card rounded-2xl p-8 border border-queen/20">
+          <div class="text-center mb-8">
+            <svg
+              class="w-16 h-16 mx-auto mb-4 crown-animate"
+              viewBox="0 0 60 60"
+              fill="none"
+            >
+              <path
+                d="M10 40 L15 22 L25 30 L30 18 L35 30 L45 22 L50 40 Z"
+                fill="url(#crownGradientLogin)"
+                stroke="#c9a227"
+                stroke-width="1.5"
+              />
+              <circle cx="30" cy="24" r="3" fill="#8b5cf6" />
+              <rect x="10" y="40" width="40" height="6" rx="2" fill="#c9a227" />
+              <defs>
+                <linearGradient
+                  id="crownGradientLogin"
+                  x1="10"
+                  y1="18"
+                  x2="50"
+                  y2="46"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop offset="0%" stop-color="#f4d03f" />
+                  <stop offset="100%" stop-color="#c9a227" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <h3 class="font-display font-bold text-2xl text-highlight">
+              Тавтай морилно уу
+            </h3>
+            <p class="text-muted text-sm mt-2">Queen Seth-д нэвтрэх</p>
+          </div>
+          <div id="loginForm">
+            <div class="mb-4">
+              <label class="text-sm text-muted mb-2 block">Имэйл</label>
+              <input
+                type="email"
+                placeholder="example@email.com"
+                class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-highlight placeholder-muted/50 transition-all"
+              />
+            </div>
+            <div class="mb-6">
+              <label class="text-sm text-muted mb-2 block">Нууц үг</label>
+              <input
+                type="password"
+                placeholder="••••••••"
+                class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-highlight placeholder-muted/50 transition-all"
+              />
+            </div>
+            <button
+              onclick="handleLogin()"
+              class="w-full btn-primary px-6 py-3 rounded-xl font-medium text-bg mb-4"
+            >
+              Нэвтрэх
+            </button>
+            <p class="text-center text-muted text-sm">
+              Бүртгэлгүй юу?
+              <button
+                onclick="showRegister()"
+                class="text-queen hover:underline"
+              >
+                Бүртгүүлэх
+              </button>
+            </p>
+          </div>
+          <div id="registerForm" class="hidden">
+            <div class="mb-4">
+              <label class="text-sm text-muted mb-2 block">Нэр</label>
+              <input
+                type="text"
+                placeholder="Таны нэр"
+                class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-highlight placeholder-muted/50 transition-all"
+              />
+            </div>
+            <div class="mb-4">
+              <label class="text-sm text-muted mb-2 block">Имэйл</label>
+              <input
+                type="email"
+                placeholder="example@email.com"
+                class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-highlight placeholder-muted/50 transition-all"
+              />
+            </div>
+            <div class="mb-6">
+              <label class="text-sm text-muted mb-2 block">Нууц үг</label>
+              <input
+                type="password"
+                placeholder="••••••••"
+                class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-highlight placeholder-muted/50 transition-all"
+              />
+            </div>
+            <button
+              onclick="handleRegister()"
+              class="w-full btn-primary px-6 py-3 rounded-xl font-medium text-bg mb-4"
+            >
+              Бүртгүүлэх
+            </button>
+            <p class="text-center text-muted text-sm">
+              Бүртгэлтэй юу?
+              <button onclick="showLogin()" class="text-queen hover:underline">
+                Нэвтрэх
+              </button>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Favorites Modal -->
+    <div id="favoritesModal" class="fixed inset-0 z-50 hidden">
+      <div
+        class="modal-overlay absolute inset-0"
+        onclick="closeFavorites()"
+      ></div>
+      <div class="relative z-10 max-w-2xl mx-auto mt-24 px-4">
+        <div class="glass-card rounded-2xl p-6 border border-queen/20">
+          <div class="flex items-center justify-between mb-6">
+            <h3 class="font-display font-bold text-xl text-highlight">
+              Дуртай AI Хэрэгслүүд
+            </h3>
+            <button
+              onclick="closeFavorites()"
+              class="p-2 text-muted hover:text-highlight"
+            >
+              <svg
+                class="w-5 h-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <div
+            id="favoritesList"
+            class="space-y-4 max-h-96 overflow-y-auto"
+          ></div>
+          <div id="favoritesEmpty" class="text-center py-12 text-muted hidden">
+            <svg
+              class="w-16 h-16 mx-auto mb-4 opacity-30"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1"
+            >
+              <path
+                d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+              />
+            </svg>
+            <p>Дуртай хэрэгсэл байхгүй байна</p>
+            <p class="text-sm mt-1">AI хэрэгслүүд дээр зүрх дарж нэмээрэй</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat Modal (From Zenith) -->
+    <div id="chatModal" class="fixed inset-0 z-50 hidden">
+      <div class="modal-overlay absolute inset-0" onclick="closeChat()"></div>
+      <div class="relative z-10 max-w-2xl mx-auto mt-20 px-4">
+        <div
+          class="glass-card rounded-2xl border border-queen/20 flex flex-col h-[80vh]"
+        >
+          <div
+            class="flex items-center justify-between px-6 py-4 border-b border-white/10"
+          >
+            <div class="flex items-center gap-3">
+              <div
+                class="w-10 h-10 rounded-lg bg-gold flex items-center justify-center"
+              >
+                <span class="font-display text-xl text-midnight">Z</span>
+              </div>
+              <div>
+                <h3 class="font-display text-lg text-white">AI Асистент</h3>
+                <span class="text-xs text-gold/60">Queen Seth Туслах</span>
+              </div>
+            </div>
+            <button
+              onclick="closeChat()"
+              class="p-2 text-muted hover:text-gold"
+            >
+              <svg
+                class="w-5 h-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <div id="chatMessages" class="flex-1 overflow-y-auto p-6 space-y-4">
+            <div class="flex gap-3">
+              <div
+                class="w-8 h-8 rounded bg-gold/20 border border-gold/30 flex items-center justify-center flex-shrink-0"
+              >
+                <span class="font-display text-sm text-gold">S</span>
+              </div>
+              <div
+                class="bg-white/5 border border-white/5 rounded-lg rounded-tl-none p-4 max-w-[80%]"
+              >
+                <p class="text-sm text-white/80">
+                  Сайн байна уу? Би танд ямар AI сонгохдоо туслахдаа таатай
+                  байна. Юу хиймээр байна вэ?
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="p-4 border-t border-white/5 bg-midnight/50">
+            <div
+              class="flex items-end gap-3 p-3 bg-royal/50 border border-white/10 rounded-lg focus-within:border-gold/30"
+            >
+              <textarea
+                id="chatInput"
+                rows="1"
+                placeholder="Мессеж бичих..."
+                class="flex-1 bg-transparent text-white text-sm placeholder-white/30 resize-none outline-none min-h-[24px] max-h-[100px]"
+              ></textarea>
+              <button
+                onclick="sendChat()"
+                class="w-10 h-10 rounded-lg bg-gold flex items-center justify-center text-midnight hover:bg-gold-light flex-shrink-0"
+              >
+                <svg
+                  class="w-5 h-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add AI Modal (From Zenith) -->
+    <div id="addModal" class="fixed inset-0 z-50 hidden">
+      <div
+        class="modal-overlay absolute inset-0"
+        onclick="closeAddModal()"
+      ></div>
+      <div class="relative z-10 max-w-lg mx-auto mt-24 px-4">
+        <div class="glass-card rounded-2xl p-6 border border-queen/20">
+          <div class="flex justify-between items-center mb-6">
+            <h3 class="font-display text-xl text-highlight">Шинэ AI Бүртгэх</h3>
+            <button
+              onclick="closeAddModal()"
+              class="text-muted hover:text-queen"
+            >
+              <svg
+                class="w-5 h-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <form id="addForm" onsubmit="addNewAI(event)" class="space-y-4">
+            <div>
+              <label class="text-sm text-muted mb-1 block">AI Нэр</label>
+              <input
+                type="text"
+                name="name"
+                required
+                class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-highlight focus:border-queen transition-colors"
+              />
+            </div>
+            <div>
+              <label class="text-sm text-muted mb-1 block">Ангилал</label>
+              <select
+                name="category"
+                class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-highlight focus:border-queen transition-colors"
+              >
+                <option value="chat">Чат/Текст</option>
+                <option value="image">Зураг</option>
+                <option value="video">Видео</option>
+                <option value="audio">Дуу/Аудио</option>
+                <option value="code">Код</option>
+                <option value="other">Бусад</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-sm text-muted mb-1 block">Линк (URL)</label>
+              <input
+                type="url"
+                name="url"
+                required
+                placeholder="https://..."
+                class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-highlight focus:border-queen transition-colors"
+              />
+            </div>
+            <button
+              type="submit"
+              class="w-full btn-primary py-3 rounded-xl font-medium text-bg"
+            >
+              Нэмэх
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // =====================
+      // DATA (Merged & Expanded)
+      // =====================
+      const aiTools = [
+        {
+          id: 1,
+          name: "ChatGPT",
+          description: "OpenAI-ийн дэвшилтэт хэлний загвар.",
+          category: "chat",
+          url: "https://chat.openai.com",
+          color: "#10a37f",
+          features: { Хурд: "Түргэн", Үнэ: "Үнэгүй эхлэл", Загвар: "GPT-4o" },
+        },
+        {
+          id: 2,
+          name: "Claude",
+          description: "Anthropic-ийн аюулгүй AI асистент.",
+          category: "chat",
+          url: "https://claude.ai",
+          color: "#d97757",
+          features: {
+            Хурд: "Дунд",
+            Үнэ: "Үнэгүй эхлэл",
+            Хэмжээ: "Урт контекст",
+          },
+        },
+        {
+          id: 3,
+          name: "Midjourney",
+          description: "Мэргэжлийн түвшний зураг үүсгэх.",
+          category: "image",
+          url: "https://midjourney.com",
+          color: "#ffffff",
+          features: { Чанар: "Мэргэжлийн", Үнэ: "Сард $10-ээс", Загвар: "V6" },
+        },
+        {
+          id: 4,
+          name: "GitHub Copilot",
+          description: "AI кодлох асистент.",
+          category: "code",
+          url: "https://github.com/features/copilot",
+          color: "#ffffff",
+          features: { IDE: "VS Code", Үнэ: "Сард $10", Хэл: "Бүх хэл" },
+        },
+        {
+          id: 5,
+          name: "ElevenLabs",
+          description: "AI дуу хоолой клончилох.",
+          category: "audio",
+          url: "https://elevenlabs.io",
+          color: "#f4f4f5",
+          features: { Чанар: "Бодитой", Хэл: "29 хэл", API: "Тийм" },
+        },
+        {
+          id: 6,
+          name: "Runway",
+          description: "AI видео бүтээх платформ.",
+          category: "video",
+          url: "https://runwayml.com",
+          color: "#00e5ff",
+          features: { Чанар: "4K", Хэрэгслүүд: "Gen-2", API: "Тийм" },
+        },
+        {
+          id: 7,
+          name: "Gemini",
+          description: "Google-ийн олон модality AI.",
+          category: "chat",
+          url: "https://gemini.google.com",
+          color: "#4285f4",
+          features: { Экосистем: "Google", Үнэ: "Үнэгүй", Модель: "Ultra 1.0" },
+        },
+        {
+          id: 8,
+          name: "DALL-E 3",
+          description: "OpenAI-ийн зургийн загвар.",
+          category: "image",
+          url: "https://openai.com/dall-e-3",
+          color: "#10a37f",
+          features: { Нарийвчлал: "Өндөр", Интеграци: "ChatGPT", API: "Тийм" },
+        },
+        {
+          id: 9,
+          name: "Suno AI",
+          description: "Бүтэн дуу бичих AI.",
+          category: "audio",
+          url: "https://suno.ai",
+          color: "#000000",
+          features: { Урт: "2 минут", Стиль: "Олон төрөл", Үнэ: "Үнэгүй" },
+        },
+        {
+          id: 10,
+          name: "Cursor",
+          description: "AI-ээр дэмжигдсэн код бичих.",
+          category: "code",
+          url: "https://cursor.sh",
+          color: "#000000",
+          features: { IDE: "Бие даасан", AI: "GPT-4", Үнэ: "Үнэгүй эхлэл" },
+        },
+        {
+          id: 11,
+          name: "Pika",
+          description: "Богино видео үүсгэх.",
+          category: "video",
+          url: "https://pika.art",
+          color: "#f59e0b",
+          features: { Урт: "3 секунд", Текстээс: "Видео", Үнэ: "Үнэгүй" },
+        },
+        {
+          id: 12,
+          name: "Stable Diffusion",
+          description: "Нээлттэй эхийн зургийн AI.",
+          category: "image",
+          url: "https://stability.ai",
+          color: "#9333ea",
+          features: { Төрөл: "Open Source", Гүйцэтгэл: "Local", Үнэ: "Үнэгүй" },
+        },
+        {
+          id: 13,
+          name: "Perplexity",
+          description: "AI хайлтын асистент.",
+          category: "chat",
+          url: "https://perplexity.ai",
+          color: "#20b2aa",
+          features: { Хайлт: "Амьд", "Эх сурвалж": "Ишлэлтэй", Үнэ: "Үнэгүй" },
+        },
+        {
+          id: 14,
+          name: "Descript",
+          description: "Видеог бичвэр болгон засах.",
+          category: "video",
+          url: "https://descript.com",
+          color: "#84cc16",
+          features: { Засвар: "Текстээр", Дуу: "Клон", Үнэ: "Үнэгүй" },
+        },
+        {
+          id: 15,
+          name: "Ideogram",
+          description: "Тексттэй зураг үүсгэх.",
+          category: "image",
+          url: "https://ideogram.ai",
+          color: "#f97316",
+          features: { Текст: "Тодорхой", Үнэ: "Үнэгүй эхлэл", API: "Тийм" },
+        },
+        // Additional items to reach 20+ for demo
+        {
+          id: 16,
+          name: "Notion AI",
+          description: "Тэмдэглэл дэх AI.",
+          category: "chat",
+          url: "https://notion.so",
+          color: "#000000",
+          features: {},
+        },
+        {
+          id: 17,
+          name: "Leonardo AI",
+          description: "Тоглоомын(asset) зураг.",
+          category: "image",
+          url: "https://leonardo.ai",
+          color: "#9f7aea",
+          features: {},
+        },
+        {
+          id: 18,
+          name: "HeyGen",
+          description: "AI видео дүр бүтээх.",
+          category: "video",
+          url: "https://heygen.com",
+          color: "#fcd34d",
+          features: {},
+        },
+        {
+          id: 19,
+          name: "Mistral",
+          description: "Open source LLM.",
+          category: "chat",
+          url: "https://mistral.ai",
+          color: "#ff7000",
+          features: {},
+        },
+        {
+          id: 20,
+          name: "Play.ht",
+          description: "AI яриа үүсгэх.",
+          category: "audio",
+          url: "https://play.ht",
+          color: "#3b82f6",
+          features: {},
+        },
+      ];
+
+      // State
+      let favorites = JSON.parse(
+        localStorage.getItem("queenSeth_favorites") || "[]",
+      );
+      let currentFilter = "all";
+
+      // =====================
+      // INITIALIZATION
+      // =====================
+      document.addEventListener("DOMContentLoaded", () => {
+        initParticles();
+        initScrollReveal();
+        initNavigation();
+        renderTools();
+        populateCompareSelects();
+        updateFavoritesCount();
+        setupFilters();
+        setupSearch();
+      });
+
+      // =====================
+      // PARTICLES
+      // =====================
+      function initParticles() {
+        const canvas = document.getElementById("particles");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        let particles = [];
+
+        function resize() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        }
+
+        function createParticle() {
+          return {
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            size: Math.random() * 2 + 0.5,
+            speedX: (Math.random() - 0.5) * 0.3,
+            speedY: (Math.random() - 0.5) * 0.3,
+            opacity: Math.random() * 0.5 + 0.1,
+            color: Math.random() > 0.7 ? "#c9a227" : "#8b5cf6",
+          };
+        }
+
+        function animate() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          particles.forEach((p) => {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = p.opacity;
+            ctx.fill();
+            p.x += p.speedX;
+            p.y += p.speedY;
+            if (p.x < 0 || p.x > canvas.width) p.speedX *= -1;
+            if (p.y < 0 || p.y > canvas.height) p.speedY *= -1;
+          });
+          ctx.globalAlpha = 1;
+          requestAnimationFrame(animate);
+        }
+
+        const prefersReducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        if (!prefersReducedMotion) {
+          resize();
+          for (let i = 0; i < 80; i++) particles.push(createParticle());
+          animate();
+          window.addEventListener("resize", resize);
+        }
+      }
+
+      // =====================
+      // SCROLL REVEAL
+      // =====================
+      function initScrollReveal() {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) entry.target.classList.add("active");
+            });
+          },
+          { threshold: 0.1 },
+        );
+        document
+          .querySelectorAll(".reveal")
+          .forEach((el) => observer.observe(el));
+      }
+
+      // =====================
+      // NAVIGATION
+      // =====================
+      function initNavigation() {
+        const navbar = document.getElementById("navbar");
+        window.addEventListener("scroll", () => {
+          if (window.scrollY > 50) navbar.classList.add("nav-scrolled");
+          else navbar.classList.remove("nav-scrolled");
+        });
+      }
+
+      function toggleMobileMenu() {
+        const menu = document.getElementById("mobileMenu");
+        menu.classList.toggle("translate-x-full");
+        document.body.style.overflow = menu.classList.contains(
+          "translate-x-full",
+        )
+          ? ""
+          : "hidden";
+      }
+
+      // =====================
+      // TOOLS RENDERING
+      // =====================
+      function renderTools() {
+        const grid = document.getElementById("toolsGrid");
+        if (!grid) return;
+
+        const filtered =
+          currentFilter === "all"
+            ? aiTools
+            : aiTools.filter((t) => t.category === currentFilter);
+
+        grid.innerHTML = filtered
+          .map(
+            (tool, index) => `
+          <div class="reveal glass-card rounded-2xl p-6 card-hover queen-card" style="transition-delay: ${index * 0.05}s;">
+            <div class="flex items-start justify-between mb-4">
+              <div class="w-12 h-12 rounded-xl ${getCategoryGradient(tool.category)} flex items-center justify-center">
+                ${getCategoryIcon(tool.category)}
+              </div>
+              <button onclick="toggleFavorite(${tool.id})" class="heart-btn p-2 ${favorites.includes(tool.id) ? "active" : ""}" aria-label="Дуртайдаа нэмэх">
+                <svg class="w-5 h-5 ${favorites.includes(tool.id) ? "text-queen" : "text-muted"}" viewBox="0 0 24 24" fill="${favorites.includes(tool.id) ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                </svg>
+              </button>
+            </div>
+            <div class="flex items-center gap-2 mb-2">
+              <h3 class="font-display font-semibold text-lg text-highlight">${tool.name}</h3>
+            </div>
+            <p class="text-muted text-sm mb-4 line-clamp-2">${tool.description}</p>
+            <div class="flex items-center gap-2 mb-4">
+              <span class="text-xs text-muted">Төрөл:</span>
+              <span class="text-xs px-2 py-1 rounded-lg ${getCategoryBadge(tool.category)}">${tool.category}</span>
+            </div>
+            <button onclick="tryTool(${tool.id})" class="w-full btn-secondary py-2.5 rounded-xl text-sm font-medium text-highlight">
+              Турших
+            </button>
+          </div>
+        `,
+          )
+          .join("");
+
+        setTimeout(() => {
+          document
+            .querySelectorAll("#toolsGrid .reveal")
+            .forEach((el) => el.classList.add("active"));
+        }, 100);
+      }
+
+      function getCategoryGradient(c) {
+        return (
+          {
+            chat: "bg-gradient-to-br from-queen/20 to-queen/5",
+            image: "bg-gradient-to-br from-purple-500/20 to-purple-500/5",
+            video: "bg-gradient-to-br from-rose-500/20 to-rose-500/5",
+            code: "bg-gradient-to-br from-blue-500/20 to-blue-500/5",
+            audio: "bg-gradient-to-br from-emerald-500/20 to-emerald-500/5",
+          }[c] || ""
+        );
+      }
+
+      function getCategoryIcon(c) {
+        const icons = {
+          chat: '<svg class="w-6 h-6 text-queen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
+          image:
+            '<svg class="w-6 h-6 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',
+          video:
+            '<svg class="w-6 h-6 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>',
+          code: '<svg class="w-6 h-6 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
+          audio:
+            '<svg class="w-6 h-6 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/></svg>',
+        };
+        return icons[c] || icons.chat;
+      }
+
+      function getCategoryBadge(c) {
+        return (
+          {
+            chat: "bg-queen/10 text-queen",
+            image: "bg-purple-500/10 text-purple-400",
+            video: "bg-rose-500/10 text-rose-400",
+            code: "bg-blue-500/10 text-blue-400",
+            audio: "bg-emerald-500/10 text-emerald-400",
+          }[c] || ""
+        );
+      }
+
+      function filterByCategory(c) {
+        currentFilter = c;
+        document.querySelectorAll(".filter-tab").forEach((btn) => {
+          btn.classList.remove(
+            "active",
+            "bg-queen/10",
+            "text-queen",
+            "border-queen/30",
+          );
+          btn.classList.add("border-transparent");
+          if (btn.dataset.filter === c)
+            btn.classList.add(
+              "active",
+              "bg-queen/10",
+              "text-queen",
+              "border-queen/30",
+            );
+        });
+        renderTools();
+        document.getElementById("tools").scrollIntoView({ behavior: "smooth" });
+      }
+
+      function setupFilters() {
+        document.querySelectorAll(".filter-tab").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            currentFilter = btn.dataset.filter;
+            document.querySelectorAll(".filter-tab").forEach((b) => {
+              b.classList.remove(
+                "active",
+                "bg-queen/10",
+                "text-queen",
+                "border-queen/30",
+              );
+              b.classList.add("border-transparent");
+            });
+            btn.classList.add(
+              "active",
+              "bg-queen/10",
+              "text-queen",
+              "border-queen/30",
+            );
+            btn.classList.remove("border-transparent");
+            renderTools();
+          });
+        });
+      }
+
+      function setupSearch() {
+        const input = document.getElementById("searchInput");
+        if (!input) return;
+        input.addEventListener("input", (e) => {
+          const q = e.target.value.toLowerCase();
+          const f = aiList.filter(
+            (a) =>
+              a.name.toLowerCase().includes(q) ||
+              a.category.toLowerCase().includes(q),
+          );
+          renderGrid(f); // Re-use Zenith logic for searching the full list
+        });
+      }
+
+      // =====================
+      // COMPARE
+      // =====================
+      function populateCompareSelects() {
+        const s1 = document.getElementById("compareTool1");
+        const s2 = document.getElementById("compareTool2");
+        const opts = aiTools
+          .map((t) => `<option value="${t.id}">${t.name}</option>`)
+          .join("");
+        s1.innerHTML = '<option value="">Хэрэгсэл сонгоох...</option>' + opts;
+        s2.innerHTML = '<option value="">Хэрэгсэл сонгоох...</option>' + opts;
+      }
+
+      function updateComparison() {
+        const id1 = parseInt(document.getElementById("compareTool1").value);
+        const id2 = parseInt(document.getElementById("compareTool2").value);
+        const table = document.getElementById("comparisonTable");
+        const empty = document.getElementById("comparisonEmpty");
+        const body = document.getElementById("comparisonBody");
+        const n1 = document.getElementById("compareName1");
+        const n2 = document.getElementById("compareName2");
+
+        if (!id1 || !id2) {
+          table.classList.add("hidden");
+          empty.classList.remove("hidden");
+          return;
+        }
+
+        const t1 = aiTools.find((t) => t.id === id1);
+        const t2 = aiTools.find((t) => t.id === id2);
+        if (!t1 || !t2) return;
+
+        n1.textContent = t1.name;
+        n2.textContent = t2.name;
+        const allKeys = new Set([
+          ...Object.keys(t1.features || {}),
+          ...Object.keys(t2.features || {}),
+        ]);
+        body.innerHTML = Array.from(allKeys)
+          .map(
+            (k) => `
+          <tr><td class="text-muted">${k}</td><td class="text-highlight">${t1.features[k] || "-"}</td><td class="text-highlight">${t2.features[k] || "-"}</td></tr>
+        `,
+          )
+          .join("");
+        table.classList.remove("hidden");
+        empty.classList.add("hidden");
+      }
+
+      // =====================
+      // FAVORITES
+      // =====================
+      function toggleFavorite(id) {
+        const index = favorites.indexOf(id);
+        if (index > -1) favorites.splice(index, 1);
+        else favorites.push(id);
+        localStorage.setItem("queenSeth_favorites", JSON.stringify(favorites));
+        updateFavoritesCount();
+        renderTools();
+      }
+
+      function updateFavoritesCount() {
+        const el = document.getElementById("favCount");
+        if (favorites.length > 0) {
+          el.textContent = favorites.length;
+          el.classList.remove("hidden");
+        } else el.classList.add("hidden");
+      }
+
+      function openFavorites() {
+        const modal = document.getElementById("favoritesModal");
+        const list = document.getElementById("favoritesList");
+        const empty = document.getElementById("favoritesEmpty");
+        const ft = aiTools.filter((t) => favorites.includes(t.id));
+        if (ft.length === 0) {
+          list.classList.add("hidden");
+          empty.classList.remove("hidden");
+        } else {
+          list.classList.remove("hidden");
+          empty.classList.add("hidden");
+          list.innerHTML = ft
+            .map(
+              (t) => `
+            <div class="flex items-center gap-4 p-4 rounded-xl bg-surface border border-border">
+              <div class="w-10 h-10 rounded-lg ${getCategoryGradient(t.category)} flex items-center justify-center flex-shrink-0">${getCategoryIcon(t.category)}</div>
+              <div class="flex-1 min-w-0"><h4 class="font-medium text-highlight truncate">${t.name}</h4><p class="text-sm text-muted truncate">${t.category}</p></div>
+              <button onclick="toggleFavorite(${t.id}); openFavorites();" class="p-2 text-queen" aria-label="Хасах">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </button>
+            </div>
+          `,
+            )
+            .join("");
+        }
+        modal.classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+      }
+      function closeFavorites() {
+        document.getElementById("favoritesModal").classList.add("hidden");
+        document.body.style.overflow = "";
+      }
+
+      // =====================
+      // MODALS & ACTIONS
+      // =====================
+      function openSearch() {
+        document.getElementById("searchModal").classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+        document.getElementById("searchInput").focus();
+      }
+      function closeSearch() {
+        document.getElementById("searchModal").classList.add("hidden");
+        document.body.style.overflow = "";
+        document.getElementById("searchInput").value = "";
+        document.getElementById("searchResults").innerHTML = "";
+      }
+
+      function handleSearch(q) {
+        const res = document.getElementById("searchResults");
+        if (!q.trim()) {
+          res.innerHTML = "";
+          return;
+        }
+        const f = aiTools.filter((t) =>
+          t.name.toLowerCase().includes(q.toLowerCase()),
+        );
+        if (f.length === 0) {
+          res.innerHTML = `<div class="text-center py-8 text-muted"><p>"${q}" олдсонгүй</p></div>`;
+          return;
+        }
+        res.innerHTML = f
+          .map(
+            (t) => `
+          <button onclick="tryTool(${t.id}); closeSearch();" class="w-full flex items-center gap-4 p-4 rounded-xl hover:bg-surface transition-colors text-left">
+            <div class="w-10 h-10 rounded-lg ${getCategoryGradient(t.category)} flex items-center justify-center flex-shrink-0">${getCategoryIcon(t.category)}</div>
+            <div class="flex-1 min-w-0"><h4 class="font-medium text-highlight">${t.name}</h4><p class="text-sm text-muted truncate">${t.description}</p></div>
+            <span class="text-xs px-2 py-1 rounded-lg ${getCategoryBadge(t.category)}">${t.category}</span>
+          </button>
+        `,
+          )
+          .join("");
+      }
+
+      function openLogin() {
+        document.getElementById("loginModal").classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+        showLogin();
+      }
+      function closeLogin() {
+        document.getElementById("loginModal").classList.add("hidden");
+        document.body.style.overflow = "";
+      }
+      function showLogin() {
+        document.getElementById("loginForm").classList.remove("hidden");
+        document.getElementById("registerForm").classList.add("hidden");
+      }
+      function showRegister() {
+        document.getElementById("loginForm").classList.add("hidden");
+        document.getElementById("registerForm").classList.remove("hidden");
+      }
+      function handleLogin() {
+        alert("Demo: Амжилттай нэвтрэлээ!");
+        closeLogin();
+      }
+      function handleRegister() {
+        alert("Demo: Амжилттай бүртгэл үүслээ!");
+        closeLogin();
+      }
+
+      function tryTool(id) {
+        const tool = aiTools.find((t) => t.id === id);
+        if (tool) alert(`"${tool.name}" хэрэгслийг турших (Demo)`);
+      }
+
+      // Chat (Zenith Integration)
+      function openChat() {
+        document.getElementById("chatModal").classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+      }
+      function closeChat() {
+        document.getElementById("chatModal").classList.add("hidden");
+        document.body.style.overflow = "";
+      }
+
+      function sendChat() {
+        const inp = document.getElementById("chatInput");
+        const txt = inp.value.trim();
+        if (!txt) return;
+        addMsg(txt, "user");
+        inp.value = "";
+        setTimeout(() => {
+          let r =
+            "Би таны санал хүсэлтийг ойлголоо. 'Хэрэгслүүд' хэсгээс тохирох AI-г хайж үзэхийг зөвлөж байна.";
+          if (txt.includes("зураг"))
+            r = "Зураг зурахад Midjourney эсвэл DALL-E 3 тохиромжтой.";
+          if (txt.includes("код"))
+            r = "Код бичихэд Cursor эсвэл GitHub Copilot шилдэг сонголт.";
+          addMsg(r, "ai");
+        }, 800);
+      }
+
+      function addMsg(t, type) {
+        const d = document.createElement("div");
+        d.className = `flex gap-3 ${type === "user" ? "justify-end" : ""}`;
+        d.innerHTML =
+          type === "user"
+            ? `<div class="bg-gold/10 border border-gold/20 rounded-lg rounded-tr-none p-4 max-w-[80%]"><p class="text-sm text-white">${t}</p></div>`
+            : `<div class="w-8 h-8 rounded bg-gold/20 border border-gold/30 flex items-center justify-center flex-shrink-0"><span class="font-display text-sm text-gold">S</span></div><div class="bg-white/5 border border-white/5 rounded-lg rounded-tl-none p-4 max-w-[80%]"><p class="text-sm text-white/80">${t}</p></div>`;
+        document.getElementById("chatMessages").appendChild(d);
+        document.getElementById("chatMessages").scrollTop =
+          document.getElementById("chatMessages").scrollHeight;
+      }
+
+      // Add AI (Zenith Integration)
+      function openAddModal() {
+        document.getElementById("addModal").classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+      }
+      function closeAddModal() {
+        document.getElementById("addModal").classList.add("hidden");
+        document.body.style.overflow = "";
+      }
+
+      function addNewAI(e) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const n = {
+          id: Date.now(),
+          name: fd.get("name"),
+          category: fd.get("category"),
+          url: fd.get("url"),
+          color: "#" + Math.floor(Math.random() * 16777215).toString(16),
+          description: "Хэрэглэгчийн нэмсэн хэрэгсэл",
+          features: {},
+        };
+        aiTools.push(n);
+        renderTools();
+        populateCompareSelects();
+        closeAddModal();
+        e.target.reset();
+        alert("Амжилттай нэмлээ!");
+      }
+
+      // Keyboard shortcuts
+      document.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+          e.preventDefault();
+          openSearch();
+        }
+        if (e.key === "Escape") {
+          closeSearch();
+          closeLogin();
+          closeFavorites();
+          closeChat();
+          closeAddModal();
+        }
+      });
+    </script>
+  </body>
+</html>
